@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan EMI Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <line x1="8" y1="21" x2="16" y2="21"/>
+        <line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+      <div>
+        <div class="header-title">Loan EMI Calculator</div>
+        <div class="header-sub">Variable Rate &amp; Prepayment Simulator</div>
+      </div>
+    </div>
+
+    <!-- Header action toolbar -->
+    <div class="header-actions">
+      <!-- Import Excel -->
+      <label class="hdr-btn hdr-btn-import" title="Import inputs from Excel (.xlsx)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import Excel
+        <input type="file" id="btnImportXLSX" accept=".xlsx,.xls" style="display:none" />
+      </label>
+      <div class="hdr-sep"></div>
+      <!-- Export Excel -->
+      <button class="hdr-btn hdr-btn-export" id="btnExportXLSX" title="Download schedule as Excel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="8 13 10.5 17 13 13"/><polyline points="13 13 10.5 17"/></svg>
+        Export Excel
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="layout">
+
+    <!-- ── Left Panel: stacked section cards ── -->
+    <div class="left-stack">
+
+      <!-- Section 1: Loan Details -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon" style="background:#eff6ff;color:#3b82d4">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <span class="section-title">Loan Details</span>
+        </div>
+
+        <div class="field">
+          <label>Loan Amount (₹)</label>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="loanAmount" value="2500000" min="1" step="1000" class="has-prefix" />
+          </div>
+          <div class="amount-words" id="loanAmountWords"></div>
+          <div class="err-msg" id="errAmount">Enter a positive loan amount.</div>
+        </div>
+
+        <div class="field">
+          <label>Loan Tenure</label>
+          <div class="tenure-row">
+            <div class="tenure-cell">
+              <input type="number" id="tenureYears" value="20" min="0" placeholder="0" />
+              <span class="unit-label">Years</span>
+            </div>
+            <div class="tenure-sep">+</div>
+            <div class="tenure-cell">
+              <input type="number" id="tenureExtraMonths" value="0" min="0" max="11" placeholder="0" />
+              <span class="unit-label">Months</span>
+            </div>
+          </div>
+          <div class="tenure-total" id="tenureTotal">Total: <strong>240 months</strong> (20 years)</div>
+          <div class="err-msg" id="tenureErr" style="display:none">Tenure must be at least 1 month.</div>
+        </div>
+
+        <div class="field">
+          <label>Disbursement Date</label>
+          <input type="month" id="startDate" value="2024-01" />
+          <div class="hint">First EMI is due the following month</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Interest Rate Bands -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon" style="background:#fef3c7;color:#92400e">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <span class="section-title">Interest Rate Bands</span>
+        </div>
+        <p class="section-desc">
+          Set the rate for each period. The first band must start on the disbursement month.
+        </p>
+        <div id="alertRates" class="alert"></div>
+        <div class="col-labels"><span>Effective From</span><span>Annual Rate (%)</span><span></span></div>
+        <div id="rateBands"></div>
+        <button class="btn-add" id="btnAddRate">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Rate Change
+        </button>
+      </div>
+
+      <!-- Section 3: Prepayments -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon" style="background:#dcfce7;color:#166534">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 1 0 7H6"/></svg>
+          </div>
+          <span class="section-title">Prepayments</span>
+        </div>
+        <p class="section-desc">Lump-sum payments that reduce the outstanding principal.</p>
+
+        <div class="toggle-group" id="prepayModeGroup">
+          <button class="toggle-btn active" id="btnModeTenure" data-mode="tenure">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Reduce Tenure
+            <span class="toggle-sub">Keep EMI · close earlier</span>
+          </button>
+          <button class="toggle-btn" id="btnModeEMI" data-mode="emi">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 13 12 18 7 13"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="5" y1="6" x2="19" y2="6"/></svg>
+            Reduce EMI
+            <span class="toggle-sub">Keep tenure · lower EMI</span>
+          </button>
+        </div>
+
+        <div id="alertPrepay" class="alert"></div>
+        <div class="col-labels"><span>Prepayment Date</span><span>Amount</span><span></span></div>
+        <div id="prepayList"></div>
+        <button class="btn-add" id="btnAddPrepay">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Prepayment
+        </button>
+      </div>
+
+      <button class="btn-calc" id="btnCalc">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg>
+        Calculate EMI Schedule
+      </button>
+    </div>
+
+    <!-- ── Right Panel ── -->
+    <div>
+      <div id="resultsArea">
+        <div class="empty-state">
+          <div class="empty-icon-wrap">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"/>
+              <path d="M9 15h3l8.5-8.5a1.5 1.5 0 0 0-3-3L9 12v3"/>
+            </svg>
+          </div>
+          <div class="empty-title">No results yet</div>
+          <p class="empty-desc">Fill in the loan details on the left and click <strong>Calculate EMI Schedule</strong>, or import a previously exported Excel file.</p>
+          <div class="empty-actions">
+            <label class="empty-import-btn" title="Import inputs from Excel (.xlsx)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import Excel
+              <input type="file" id="btnImportXLSX2" accept=".xlsx,.xls" style="display:none" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-footer">Made with IBM Bob &mdash; Loan EMI Calculator</div>
+
+<!-- SheetJS for Excel read/write -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
